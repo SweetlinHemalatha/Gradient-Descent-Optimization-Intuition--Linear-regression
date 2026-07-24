@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multiple Linear Regression & Gradient Descent Visualizer</title>
+  <meta name="description" content="Learn Multiple Linear Regression and Gradient Descent Optimization through an interactive visual simulator with 3D cost surface and step-by-step math decomposition.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/glassmorphism.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+  <!-- Glow Decorative Elements -->
+  <div class="glow-bg glow-1 pulse-glow"></div>
+  <div class="glow-bg glow-2 pulse-glow"></div>
+
+  <!-- Header Navigation -->
+  <header class="glass-header">
+    <div class="container header-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">&sum;</div>
+        <span>Regression<span class="text-highlight">Lab</span></span>
+      </a>
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="#intro" class="nav-link">Intro</a></li>
+          <li><a href="#dataset" class="nav-link">Dataset</a></li>
+          <li><a href="#math-model" class="nav-link">Math Model</a></li>
+          <li><a href="#controls" class="nav-link">Controls</a></li>
+          <li><a href="#step-by-step" class="nav-link">Step Decomposition</a></li>
+          <li><a href="#visualizations" class="nav-link">Visualizations</a></li>
+          <li><a href="#prediction" class="nav-link">Predict</a></li>
+          <li><a href="#theory" class="nav-link">Theory</a></li>
+        </ul>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="badge badge-primary" style="margin-bottom: 1rem;">Interactive ML Simulator</span>
+            <h1 class="hero-title">Multiple Linear Regression <span class="text-highlight">using Gradient Descent</span></h1>
+            <p class="hero-subtitle">Master how machine learning algorithms estimate regression parameters through real-time 3D visualization, interactive heatmaps, and step-by-step mathematical decomposition.</p>
+            <div class="hero-actions">
+              <a href="#controls" class="btn btn-primary">⚡ Start Training Visualizer</a>
+              <a href="#intro" class="btn btn-secondary">📖 Explore Theory</a>
+            </div>
+          </div>
+          <div class="glass-card hero-canvas-card animate-float">
+            <h4 style="align-self: flex-start; font-size: 0.95rem; color: var(--text-muted);">Real-Time Fit Preview</h4>
+            <div class="canvas-wrapper" style="height: 270px;">
+              <canvas id="hero-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1 — INTRODUCTION TO MLR -->
+    <section id="intro">
+      <div class="container">
+        <div class="section-title">
+          <h2>1. Introduction to Multiple Linear Regression</h2>
+          <p class="section-subtitle">Understanding how independent features combine to predict a continuous target variable.</p>
+        </div>
+        
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>What is Multiple Linear Regression?</h3>
+            <p>Multiple Linear Regression (MLR) models the linear relationship between a continuous dependent target variable (<span class="math-variable">y</span>) and two or more independent features (<span class="math-variable">x₁, x₂, ..., xₖ</span>).</p>
+            
+            <div class="equation-box" style="margin: 1rem 0;">
+              <span class="math-variable">y</span> = <span class="math-symbol">w₁</span>x₁ + <span class="math-symbol">w₂</span>x₂ + <span class="math-symbol">w₃</span>x₃ + ... + <span class="math-symbol">b</span>
+            </div>
+
+            <ul style="list-style-type: none; padding-left: 0;">
+              <li style="margin-bottom: 0.5rem;"><strong>w₁, w₂, w₃ (Weights/Coefficients):</strong> Quantify the effect of each feature on the prediction.</li>
+              <li style="margin-bottom: 0.5rem;"><strong>b (Bias/Intercept):</strong> The baseline value when all features are zero.</li>
+              <li style="margin-bottom: 0.5rem;"><strong>Objective:</strong> Find optimal weights <span class="math-symbol">w*</span> and bias <span class="math-symbol">b*</span> that minimize prediction error.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card" style="background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(6, 182, 212, 0.08));">
+            <h3>Real-World Example: House Price Prediction</h3>
+            <p>Imagine predicting the price of a house using three independent attributes:</p>
+            
+            <div class="equation-box" style="font-size: 0.95rem; margin: 1rem 0;">
+              <span class="math-variable">Price</span> = 
+              <span class="math-symbol">w₁</span> &times; Area + 
+              <span class="math-symbol">w₂</span> &times; Bedrooms + 
+              <span class="math-symbol">w₃</span> &times; Age + 
+              <span class="math-symbol">b</span>
+            </div>
+
+            <div class="grid-3" style="margin-top: 1rem; text-align: center;">
+              <div class="glass-card" style="padding: 0.75rem;">
+                <div style="font-size: 1.5rem;">📐</div>
+                <strong>x₁: Area</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Square Footage</div>
+              </div>
+              <div class="glass-card" style="padding: 0.75rem;">
+                <div style="font-size: 1.5rem;">🛏️</div>
+                <strong>x₂: Bedrooms</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Count</div>
+              </div>
+              <div class="glass-card" style="padding: 0.75rem;">
+                <div style="font-size: 1.5rem;">🏚️</div>
+                <strong>x₃: Age</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Years old</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 — INTERACTIVE DATASET GENERATOR -->
+    <section id="dataset">
+      <div class="container">
+        <div class="section-title">
+          <h2>2. Interactive Dataset Generator</h2>
+          <p class="section-subtitle">Generate synthetic datasets or choose real-world domain presets to train your model.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Controls Panel -->
+          <div class="glass-card">
+            <h3>Dataset Configuration</h3>
+            
+            <div class="control-group">
+              <label for="dataset-preset" class="control-label">Domain Preset</label>
+              <select id="dataset-preset" class="select-input">
+                <option value="house_price">House Prices (3 Features)</option>
+                <option value="student_marks">Student Marks (2 Features)</option>
+                <option value="car_price">Used Car Value (3 Features)</option>
+                <option value="custom">Custom Synthetic Features</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="slider-samples" class="control-label">
+                Number of Samples (m): <span id="val-samples" class="control-value">40</span>
+              </label>
+              <input type="range" id="slider-samples" min="10" max="200" step="5" value="40">
+            </div>
+
+            <div class="control-group">
+              <label for="slider-features" class="control-label">
+                Number of Input Features (k): <span id="val-features" class="control-value">3</span>
+              </label>
+              <input type="range" id="slider-features" min="2" max="4" step="1" value="3">
+            </div>
+
+            <div class="control-group">
+              <label for="slider-noise" class="control-label">
+                Gaussian Noise Level: <span id="val-noise" class="control-value">10</span>%
+              </label>
+              <input type="range" id="slider-noise" min="0" max="50" step="5" value="10">
+            </div>
+
+            <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem;">
+                <input type="checkbox" id="check-standardize" checked>
+                Enable Feature Standardization (Z-score Scaling)
+              </label>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+              <button id="btn-gen-dataset" class="btn btn-primary btn-sm">🎲 Regenerate Data</button>
+              <button id="btn-export-csv" class="btn btn-secondary btn-sm">📥 Export CSV</button>
+            </div>
+          </div>
+
+          <!-- Interactive Data Table -->
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3>Generated Dataset Matrix</h3>
+              <span id="dataset-info-badge" class="badge badge-secondary">m=40, k=3</span>
+            </div>
+            <div class="table-container">
+              <table id="dataset-table" class="custom-table">
+                <thead>
+                  <tr id="dataset-table-head">
+                    <!-- Dynamic Headers -->
+                  </tr>
+                </thead>
+                <tbody id="dataset-table-body">
+                  <!-- Dynamic Rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 & 4 — MATHEMATICAL MODEL & COST FUNCTION -->
+    <section id="math-model">
+      <div class="container">
+        <div class="section-title">
+          <h2>3 & 4. Mathematical Model & Cost Function</h2>
+          <p class="section-subtitle">Live hypothesis equation and Mean Squared Error (MSE) cost formula.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Mathematical Model Card -->
+          <div class="glass-card">
+            <h3>Hypothesis Function & Live Parameters</h3>
+            <p>The prediction formula for sample <span class="math-variable">i</span> with current parameters:</p>
+
+            <div class="equation-box" id="live-hypothesis-box">
+              &ycirc; = <span id="hyp-w1">0.00</span>x₁ + <span id="hyp-w2">0.00</span>x₂ + <span id="hyp-b">0.00</span>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+              <h4>Live Parameter Values</h4>
+              <div id="live-weights-container" class="grid-2" style="gap: 0.75rem; margin-top: 0.5rem;">
+                <!-- Dynamic weight cards -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Cost Function Card -->
+          <div class="glass-card">
+            <h3>Mean Squared Error (MSE) Cost</h3>
+            <p>The objective of Gradient Descent is to minimize the total average squared residual:</p>
+
+            <div class="equation-box">
+              J(w, b) = <span class="tooltip-trigger" data-tooltip="Half multiplier for cleaner derivative fraction cancelation">1/(2m)</span> 
+              &sum;<sub>i=1</sub><sup>m</sup> (<span class="tooltip-trigger" data-tooltip="Model predicted value">y&circ;<sup>(i)</sup></span> &minus; <span class="tooltip-trigger" data-tooltip="Actual target value">y<sup>(i)</sup></span>)<sup>2</sup>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: center; padding: 1.25rem; background: var(--input-bg); border-radius: var(--radius-md);">
+              <div style="font-size: 0.9rem; color: var(--text-muted);">Current Cost Value J(w, b)</div>
+              <div id="live-cost-display" style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-code); color: var(--danger);">
+                0.000000
+              </div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+                Epoch <span id="live-epoch-num">0</span> / <span id="live-max-epoch">100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 — GRADIENT DESCENT CONTROLS -->
+    <section id="controls">
+      <div class="container">
+        <div class="section-title">
+          <h2>5. Gradient Descent Controls & Optimization Engine</h2>
+          <p class="section-subtitle">Adjust hyper-parameters and control the step-by-step learning process.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="grid-4" style="margin-bottom: 1.5rem;">
+            <!-- Learning Rate Slider -->
+            <div class="control-group">
+              <label for="slider-lr" class="control-label">
+                Learning Rate (&alpha;): <span id="val-lr" class="control-value">0.05</span>
+              </label>
+              <input type="range" id="slider-lr" min="0.001" max="0.3" step="0.005" value="0.05">
+            </div>
+
+            <!-- Max Epochs Slider -->
+            <div class="control-group">
+              <label for="slider-epochs" class="control-label">
+                Max Epochs: <span id="val-epochs" class="control-value">100</span>
+              </label>
+              <input type="range" id="slider-epochs" min="10" max="500" step="10" value="100">
+            </div>
+
+            <!-- Speed Slider -->
+            <div class="control-group">
+              <label for="slider-speed" class="control-label">
+                Animation Speed: <span id="val-speed" class="control-value">Medium</span>
+              </label>
+              <input type="range" id="slider-speed" min="1" max="5" step="1" value="3">
+            </div>
+
+            <!-- Init Strategy -->
+            <div class="control-group">
+              <label for="select-init" class="control-label">Weight Initialization</label>
+              <select id="select-init" class="select-input">
+                <option value="random">Small Random [-0.5, 0.5]</option>
+                <option value="zeros">Zeros (All 0)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Button Panel -->
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; align-items: center;">
+            <button id="btn-start" class="btn btn-primary">▶ Start Training</button>
+            <button id="btn-pause" class="btn btn-secondary" disabled>⏸ Pause</button>
+            <button id="btn-step-fwd" class="btn btn-accent">⏭ Step Forward</button>
+            <button id="btn-step-bwd" class="btn btn-secondary">⏮ Step Backward</button>
+            <button id="btn-reset" class="btn btn-danger">🔄 Reset Model</button>
+            <button id="btn-random-init" class="btn btn-secondary">🎲 Random Init</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 — STEP-BY-STEP WEIGHT ESTIMATION (CORE FEATURE) -->
+    <section id="step-by-step">
+      <div class="container">
+        <div class="section-title">
+          <h2>6. Step-by-Step Weight Estimation</h2>
+          <p class="section-subtitle">Inspect exact arithmetic, residuals, partial derivatives, and parameter updates for any epoch.</p>
+        </div>
+
+        <div class="glass-card">
+          <!-- Step Slider & Navigation Header -->
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button id="btn-step-prev" class="btn btn-secondary btn-sm">⏮ Prev Epoch</button>
+              <span style="font-weight: 700;">Epoch Selector:</span>
+              <input type="range" id="slider-step-epoch" min="0" max="0" value="0" style="width: 180px;">
+              <button id="btn-step-next" class="btn btn-secondary btn-sm">Next Epoch ⏭</button>
+            </div>
+            <div>
+              <span id="step-epoch-badge" class="badge badge-primary">Epoch 0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Step Decomposition Dynamic Output Container -->
+          <div id="step-decomposition-container">
+            <!-- Rendered by step_engine.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7 — ERROR VISUALIZATION & CHARTS -->
+    <section id="visualizations">
+      <div class="container">
+        <div class="section-title">
+          <h2>7. Interactive Multi-Chart Visualizations</h2>
+          <p class="section-subtitle">Analyze convergence curves, weight trajectories, 2D heatmaps, and interactive 3D cost surface.</p>
+        </div>
+
+        <!-- Visualization Tabs -->
+        <div class="tab-header">
+          <button class="tab-btn active" data-tab="tab-3d">🌐 3D Cost Surface</button>
+          <button class="tab-btn" data-tab="tab-heatmap">🗺️ 2D Cost Heatmap</button>
+          <button class="tab-btn" data-tab="tab-error">📉 Error vs Epoch</button>
+          <button class="tab-btn" data-tab="tab-weights">📈 Weights Trajectories</button>
+          <button class="tab-btn" data-tab="tab-gradients">⚡ Gradient Magnitude</button>
+          <button class="tab-btn" data-tab="tab-prediction">🎯 Prediction vs Actual</button>
+          <button class="tab-btn" data-tab="tab-residuals">📊 Residual Distribution</button>
+        </div>
+
+        <!-- Tab 3D Surface -->
+        <div id="tab-3d" class="tab-content active">
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3>Interactive 3D Cost Surface J(w₁, w₂)</h3>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <label style="font-size: 0.85rem;">Feature X-Axis:</label>
+                <select id="select-3d-w1" class="select-input" style="width: auto; padding: 0.2rem 0.5rem;"></select>
+                <label style="font-size: 0.85rem;">Feature Z-Axis:</label>
+                <select id="select-3d-w2" class="select-input" style="width: auto; padding: 0.2rem 0.5rem;"></select>
+              </div>
+            </div>
+            <div class="canvas-wrapper" style="height: 420px;">
+              <canvas id="canvas-3d"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2D Heatmap -->
+        <div id="tab-heatmap" class="tab-content">
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <h3>2D Contour Error Heatmap</h3>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <label style="font-size: 0.85rem;">W1:</label>
+                <select id="select-heatmap-w1" class="select-input" style="width: auto; padding: 0.2rem 0.5rem;"></select>
+                <label style="font-size: 0.85rem;">W2:</label>
+                <select id="select-heatmap-w2" class="select-input" style="width: auto; padding: 0.2rem 0.5rem;"></select>
+              </div>
+            </div>
+            <div class="canvas-wrapper" style="height: 380px;">
+              <canvas id="canvas-heatmap"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Error vs Epoch -->
+        <div id="tab-error" class="tab-content">
+          <div class="glass-card">
+            <h3>Cost Reduction J(w, b) vs Epoch</h3>
+            <div class="canvas-wrapper">
+              <canvas id="canvas-error"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Weights Trajectories -->
+        <div id="tab-weights" class="tab-content">
+          <div class="glass-card">
+            <h3>Parameter Value Trajectories vs Epoch</h3>
+            <div class="canvas-wrapper">
+              <canvas id="canvas-weights"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Gradients -->
+        <div id="tab-gradients" class="tab-content">
+          <div class="glass-card">
+            <h3>Gradient Norm ||&nabla;J||₂ vs Epoch</h3>
+            <div class="canvas-wrapper">
+              <canvas id="canvas-gradients"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Prediction Scatter -->
+        <div id="tab-prediction" class="tab-content">
+          <div class="glass-card">
+            <h3>Prediction vs Actual Scatter Plot</h3>
+            <div class="canvas-wrapper">
+              <canvas id="canvas-prediction"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Residuals -->
+        <div id="tab-residuals" class="tab-content">
+          <div class="glass-card">
+            <h3>Residual Distribution Plot (y&circ; - y)</h3>
+            <div class="canvas-wrapper">
+              <canvas id="canvas-residuals"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8 — FLOWCHART & PSEUDOCODE PANEL -->
+    <section id="flowchart">
+      <div class="container">
+        <div class="section-title">
+          <h2>8. Gradient Descent Algorithm Execution</h2>
+          <p class="section-subtitle">Real-time line tracking in pseudocode and active execution node highlighting.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Flowchart Nodes -->
+          <div class="glass-card">
+            <h3>Algorithm Flowchart</h3>
+            <div class="flowchart-container" style="margin-top: 1rem;">
+              <div id="node-start" class="flow-node active-node">1. Start / Initialize Parameters (w, b)</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-predict" class="flow-node">2. Compute Predictions ŷ = Xw + b</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-error" class="flow-node">3. Compute Residuals e = ŷ - y</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-cost" class="flow-node">4. Compute Cost J(w,b) = MSE</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-gradient" class="flow-node">5. Compute Partial Gradients ∂J/∂w, ∂J/∂b</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-update" class="flow-node">6. Update Weights w := w - α(∂J/∂w)</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-bias" class="flow-node">7. Update Bias b := b - α(∂J/∂b)</div>
+              <div class="flow-arrow">↓</div>
+              <div id="node-check" class="flow-node">8. Check Convergence / Epoch Limit</div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.3rem;">Epoch Cycle Execution Progress</div>
+              <div style="width: 100%; height: 8px; background: var(--input-border); border-radius: 4px; overflow: hidden;">
+                <div id="gd-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.2s ease;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pseudocode Panel -->
+          <div class="glass-card">
+            <h3>Gradient Descent Pseudocode</h3>
+            <div class="pseudocode-card" style="margin-top: 1rem;">
+              <div class="code-line" data-line="1"><span style="color:#c678dd;">function</span> <span style="color:#61afef;">GradientDescent</span>(X, y, &alpha;, epochs):</div>
+              <div class="code-line" data-line="2">&nbsp;&nbsp;Initialize weights <span style="color:#e5c07b;">w</span> = [0...0], bias <span style="color:#e5c07b;">b</span> = 0</div>
+              <div class="code-line" data-line="3">&nbsp;&nbsp;<span style="color:#c678dd;">for</span> epoch = 1 <span style="color:#c678dd;">to</span> epochs:</div>
+              <div class="code-line" data-line="4">&nbsp;&nbsp;&nbsp;&nbsp;ŷ = X &bull; w + b &nbsp;<span style="color:#5c6370; font-style:italic;">// Model Predictions</span></div>
+              <div class="code-line" data-line="5">&nbsp;&nbsp;&nbsp;&nbsp;e = ŷ - y &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#5c6370; font-style:italic;">// Prediction Residuals</span></div>
+              <div class="code-line" data-line="6">&nbsp;&nbsp;&nbsp;&nbsp;cost = (1 / 2m) * sum(e^2)</div>
+              <div class="code-line" data-line="7">&nbsp;&nbsp;&nbsp;&nbsp;dw = (1 / m) * (X^T &bull; e) &nbsp;<span style="color:#5c6370; font-style:italic;">// Partial Derivatives</span></div>
+              <div class="code-line" data-line="8">&nbsp;&nbsp;&nbsp;&nbsp;db = (1 / m) * sum(e)</div>
+              <div class="code-line" data-line="9">&nbsp;&nbsp;&nbsp;&nbsp;w = w - &alpha; * dw &nbsp;<span style="color:#5c6370; font-style:italic;">// Weight Update</span></div>
+              <div class="code-line" data-line="10">&nbsp;&nbsp;&nbsp;&nbsp;b = b - &alpha; * db &nbsp;<span style="color:#5c6370; font-style:italic;">// Bias Update</span></div>
+              <div class="code-line" data-line="11">&nbsp;&nbsp;<span style="color:#c678dd;">return</span> w, b</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 & 10 — LIVE EQUATIONS & PREDICTION MODULE -->
+    <section id="prediction">
+      <div class="container">
+        <div class="section-title">
+          <h2>9 & 10. Live Equations & Interactive Predictor</h2>
+          <p class="section-subtitle">Use your trained regression parameters to predict target values for new inputs.</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- Live Equations Display -->
+          <div class="glass-card">
+            <h3>Live Fitted Model Equation</h3>
+            <p>Substitute input features into the fitted hypothesis equation:</p>
+
+            <div class="equation-box" id="prediction-equation-box" style="margin-top: 1rem;">
+              &ycirc; = <span id="eq-fitted-str">0.00</span>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <h4>Fitted Weights Breakdown</h4>
+              <div id="fitted-weights-list" style="margin-top: 0.5rem;">
+                <!-- List -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Prediction Input Card -->
+          <div class="glass-card">
+            <h3>Predict Target Value</h3>
+            <p>Input new feature values to compute prediction &ycirc;:</p>
+
+            <div id="predict-inputs-container" style="margin-top: 1rem;">
+              <!-- Dynamic inputs for x1, x2, x3... -->
+            </div>
+
+            <button id="btn-predict-now" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+              🎯 Calculate Prediction
+            </button>
+
+            <!-- Result Card -->
+            <div id="predict-result-card" style="margin-top: 1.25rem; padding: 1.25rem; background: var(--input-bg); border-radius: var(--radius-md); display: none;">
+              <div style="font-size: 0.85rem; color: var(--text-muted);">Predicted Output (y&circ;)</div>
+              <div id="predict-result-value" style="font-size: 2.2rem; font-weight: 800; color: var(--success); font-family: var(--font-code);">
+                0.00
+              </div>
+              <div id="predict-result-steps" style="font-size: 0.85rem; font-family: var(--font-code); color: var(--text-muted); margin-top: 0.5rem; word-break: break-all;">
+                <!-- Steps breakdown -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 11 — LEARNING SUMMARY & THEORY ACCORDION -->
+    <section id="theory">
+      <div class="container">
+        <div class="section-title">
+          <h2>11. Learning Summary & Deep Theory</h2>
+          <p class="section-subtitle">Review optimization metrics and explore core mathematical concepts.</p>
+        </div>
+
+        <!-- Learning Metrics Summary Grid -->
+        <div class="grid-4" style="margin-bottom: 2.5rem;">
+          <div class="glass-card" style="text-align: center; padding: 1.25rem;">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Initial Cost</div>
+            <div id="sum-init-cost" style="font-size: 1.4rem; font-weight: 700; font-family: var(--font-code);">0.0000</div>
+          </div>
+          <div class="glass-card" style="text-align: center; padding: 1.25rem;">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Final Cost</div>
+            <div id="sum-final-cost" style="font-size: 1.4rem; font-weight: 700; font-family: var(--font-code); color: var(--success);">0.0000</div>
+          </div>
+          <div class="glass-card" style="text-align: center; padding: 1.25rem;">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Cost Reduction</div>
+            <div id="sum-cost-drop" style="font-size: 1.4rem; font-weight: 700; font-family: var(--font-code); color: var(--primary);">0.0%</div>
+          </div>
+          <div class="glass-card" style="text-align: center; padding: 1.25rem;">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Total Epochs Trained</div>
+            <div id="sum-total-epochs" style="font-size: 1.4rem; font-weight: 700; font-family: var(--font-code);">0</div>
+          </div>
+        </div>
+
+        <!-- Theory Accordion -->
+        <h3 style="margin-bottom: 1rem;">Core Mathematical Concepts</h3>
+        <div class="accordion">
+
+          <!-- Accordion 1 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>What is Gradient Descent and Why Does It Work?</span>
+              <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+              <p>Gradient Descent is an iterative first-order optimization algorithm used to find local minima of a differentiable function. In machine learning, the function is the Cost Function J(w, b).</p>
+              <p>The gradient &nabla;J points in the direction of steepest <em>increase</em> of the cost function. By moving in the opposite direction (&minus;&nabla;J), scaled by the learning rate &alpha;, we step downhill toward the minimum error.</p>
+            </div>
+          </div>
+
+          <!-- Accordion 2 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>Understanding Partial Derivatives & Gradients</span>
+              <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+              <p>Because Multiple Linear Regression contains multiple parameters (w₁, w₂, ..., b), we compute partial derivatives with respect to each parameter individually while keeping all other parameters constant.</p>
+              <p>The partial derivative &part;J / &part;w<sub>j</sub> measures how sensitive the total error J is to a tiny change in weight w<sub>j</sub>.</p>
+            </div>
+          </div>
+
+          <!-- Accordion 3 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>Impact of Learning Rate (&alpha;)</span>
+              <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+              <ul style="padding-left: 1.2rem;">
+                <li><strong>Too Small (&alpha; &lt; 0.001):</strong> Convergence is extremely slow, taking thousands of iterations to reach minimum.</li>
+                <li><strong>Optimal (&alpha; &approx; 0.01 - 0.1):</strong> Smooth and steady decrease in cost.</li>
+                <li><strong>Too Large (&alpha; &gt; 0.5):</strong> Overshoots the minimum, causing cost to oscillate or diverge to infinity (&infin;).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Accordion 4 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>Why Feature Scaling & Normalization Matters</span>
+              <span class="accordion-icon">▼</span>
+            </div>
+            <div class="accordion-content">
+              <p>When input features have vastly different numerical ranges (e.g. Area in sqft [1000 - 4000] vs Bedrooms [1 - 5]), the cost surface forms an elongated, narrow contour elliptical bowl.</p>
+              <p>Standardizing features to have mean &mu; = 0 and variance &sigma;² = 1 transforms the contours into spherical circles, allowing Gradient Descent to travel directly towards the global minimum without wasteful bouncing.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="text-align: center; padding: 2rem 0; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--card-border);">
+    <div class="container">
+      <p>Built with pure HTML5, CSS3, and Vanilla JavaScript (ES6+). Zero External Libraries.</p>
+    </div>
+  </footer>
+
+  <!-- JS Modules -->
+  <script src="js/dataset.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/step_engine.js"></script>
+  <script src="js/flowchart.js"></script>
+  <script src="js/canvas2d.js"></script>
+  <script src="js/canvas3d.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
